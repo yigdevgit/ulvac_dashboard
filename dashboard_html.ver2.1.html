@@ -1,0 +1,1279 @@
+<!DOCTYPE html>
+<html lang="ja" data-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>IoTセンサー監視ダッシュボード</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;600;700&family=Roboto+Mono:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      *,:before,:after{
+        --tw-border-spacing-x: 0;
+        --tw-border-spacing-y: 0;
+        --tw-translate-x: 0;
+        --tw-translate-y: 0;
+        --tw-rotate: 0;
+        --tw-skew-x: 0;
+        --tw-skew-y: 0;
+        --tw-scale-x: 1;
+        --tw-scale-y: 1;
+        box-sizing: border-box;
+        border-width: 0;
+        border-style: solid;
+        border-color: #e5e7eb;
+      }
+      :before,:after{--tw-content: ""}
+      
+      html,:host{
+        line-height: 1.5;
+        -webkit-text-size-adjust: 100%;
+        tab-size: 4;
+        font-family: Roboto, Google Sans, system-ui, sans-serif;
+      }
+      
+      body{
+        margin: 0;
+        line-height: inherit;
+        background-color: var(--color-bg);
+        color: var(--color-on-surface);
+        font-size: var(--fs-md);
+        -webkit-font-smoothing: antialiased;
+        height: 100%;
+        overflow: hidden;
+      }
+      
+      html, body, #root {
+        height: 100%;
+        overflow: hidden;
+      }
+
+      code, pre{
+        font-family: Roboto Mono, JetBrains Mono, monospace;
+        font-size: 1em;
+      }
+
+      /* 画面スケール基準用変数 */
+      :root {
+        --ui-scale: 1;
+        --fs-xs: calc(14px * var(--ui-scale));
+        --fs-sm: calc(16px * var(--ui-scale));
+        --fs-md: calc(18px * var(--ui-scale));
+        --fs-lg: calc(22px * var(--ui-scale));
+        --fs-xl: calc(26px * var(--ui-scale));
+        --gap-xs: calc(5px * var(--ui-scale));
+        --gap-sm: calc(8px * var(--ui-scale));
+        --gap-md: calc(12px * var(--ui-scale));
+        --pad-xs: calc(6px * var(--ui-scale));
+        --pad-sm: calc(10px * var(--ui-scale));
+        --pad-md: calc(14px * var(--ui-scale));
+        --pad-lg: calc(18px * var(--ui-scale));
+        --header-h: calc(64px * var(--ui-scale));
+        --footer-h: calc(32px * var(--ui-scale));
+        --col-header-h: calc(52px * var(--ui-scale));
+        --dot-sm: calc(8px * var(--ui-scale));
+        --dot-md: calc(12px * var(--ui-scale));
+        --gauge-h: calc(8px * var(--ui-scale));
+        
+        --color-primary: #007ec5;
+        --color-primary-rgb: 0 126 197;
+        --color-primary-dim: rgba(0, 126, 197, 0.14);
+        --color-primary-glow: rgba(0, 126, 197, 0.35);
+        
+        --status-normal-rgb: 46 158 95;
+        --status-warning-rgb: 230 168 45;
+        --status-critical-rgb: 229 83 83;
+        --status-offline-rgb: 138 157 176;
+        
+        --gauge-normal-end: #6bc492;
+        --gauge-warning-end: #f0c04a;
+        --gauge-critical-end: #f08080;
+      }
+
+      [data-theme=dark] {
+        --color-bg: #0b1520;
+        --color-panel: #101e2e;
+        --color-card: #152638;
+        --color-elevated: #1a2f45;
+        --color-border: #2a4560;
+        --color-border-light: #4a6885;
+        --color-on-surface: #e6eef5;
+        --color-muted: #8fa8be;
+        --color-subtle: #6d879c;
+        
+        --g-bg: var(--color-bg);
+        --g-surface: var(--color-panel);
+        --g-surface-container: var(--color-card);
+        --g-surface-high: var(--color-elevated);
+        --g-outline: var(--color-border);
+        --g-primary: var(--color-primary);
+        --g-on-surface: var(--color-on-surface);
+        --g-on-surface-variant: var(--color-muted);
+        --g-error: rgb(var(--status-critical-rgb));
+        
+        --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.35), 0 2px 8px rgba(0, 0, 0, 0.2);
+        --alert-chip-border: rgba(229, 83, 83, 0.55);
+        --alert-chip-bg: rgba(229, 83, 83, 0.12);
+      }
+
+      [data-theme=light] {
+        --color-bg: #e8eef4;
+        --color-panel: #ffffff;
+        --color-card: #ffffff;
+        --color-elevated: #f3f7fb;
+        --color-border: #c2d4e4;
+        --color-border-light: #9eb8cc;
+        --color-on-surface: #1a2b3c;
+        --color-muted: #5a7189;
+        --color-subtle: #8499ad;
+        --color-primary-dim: rgba(0, 126, 197, 0.1);
+        --color-primary-glow: rgba(0, 126, 197, 0.25);
+        
+        --status-normal-rgb: 30 138 74;
+        --status-warning-rgb: 198 138 0;
+        --status-critical-rgb: 211 47 47;
+        --status-offline-rgb: 107 122 138;
+        
+        --g-bg: var(--color-bg);
+        --g-surface: var(--color-panel);
+        --g-surface-container: var(--color-card);
+        --g-surface-high: var(--color-elevated);
+        --g-outline: var(--color-border);
+        --g-primary: var(--color-primary);
+        --g-on-surface: var(--color-on-surface);
+        --g-on-surface-variant: var(--color-muted);
+        --g-error: rgb(var(--status-critical-rgb));
+        
+        --shadow-card: 0 1px 3px rgba(0, 60, 100, 0.08), 0 2px 8px rgba(0, 60, 100, 0.06);
+        --alert-chip-border: rgba(211, 47, 47, 0.45);
+        --alert-chip-bg: rgba(211, 47, 47, 0.08);
+      }
+
+      /* 基本レイアウト用ユーティリティクラス */
+      .flex { display: flex !important; }
+      .flex-col { flex-direction: column !important; }
+      .grid { display: grid !important; }
+      .hidden { display: none !important; }
+      .h-full { height: 100% !important; }
+      .w-full { width: 100% !important; }
+      .flex-1 { flex: 1 1 0% !important; }
+      .shrink-0 { flex-shrink: 0 !important; }
+      .relative { position: relative !important; }
+      .absolute { position: absolute !important; }
+      .inset-y-0 { top: 0 !important; bottom: 0 !important; }
+      .left-0 { left: 0 !important; }
+      .overflow-hidden { overflow: hidden !important; }
+      .mx-auto { margin-left: auto !important; margin-right: auto !important; }
+      .ml-auto { margin-left: auto !important; }
+      .text-right { text-align: right !important; }
+      .inline-block { display: inline-block !important; }
+      
+      /* レスポンシブ用メディアクエリ */
+      @media (min-width: 640px) {
+        .sm\:block { display: block !important; }
+      }
+      @media (min-width: 768px) {
+        .md\:flex { display: flex !important; }
+      }
+      @media (min-width: 1024px) {
+        .lg\:block { display: block !important; }
+        .lg\:flex { display: flex !important; }
+      }
+
+      /* スクロールバー非表示 */
+      ::-webkit-scrollbar {
+        width: 0;
+        height: 0;
+      }
+
+      /* UIコンポーネント */
+      .glass-card {
+        background-color: var(--color-card);
+        border: 1px solid var(--color-border);
+        border-radius: 0.75rem;
+        box-shadow: var(--shadow-card);
+      }
+
+      .neon-text {
+        color: var(--color-primary);
+        font-weight: 500;
+        text-shadow: 0 0 8px var(--color-primary-glow);
+      }
+
+      .dashboard-root {
+        display: flex;
+        height: 100vh;
+        flex-direction: column;
+        overflow: hidden;
+        background-color: var(--color-bg);
+      }
+
+      .dashboard-header {
+        flex-shrink: 0;
+        min-height: var(--header-h);
+      }
+
+      .header-bar-inner {
+        height: 100%;
+        display: flex;
+        align-items: center;
+        gap: var(--gap-md);
+        padding: var(--pad-xs) var(--pad-lg);
+        overflow: hidden;
+      }
+
+      .header-stat-chip {
+        display: flex;
+        align-items: center;
+        gap: var(--gap-sm);
+        padding: var(--pad-xs) var(--pad-md);
+        border-radius: 0.5rem;
+        border: 1px solid var(--g-outline);
+        background: var(--g-surface-high);
+        font-size: var(--fs-xs);
+        transition: all 0.3s ease;
+      }
+
+      .header-stat-chip-alert {
+        border-color: var(--alert-chip-border) !important;
+        background: var(--alert-chip-bg);
+      }
+
+      .header-control {
+        padding: var(--pad-xs) var(--pad-md);
+        background: var(--g-surface-high);
+        border: 1px solid var(--g-outline);
+        color: var(--color-on-surface);
+        border-radius: 0.25rem;
+        font-size: var(--fs-sm);
+        cursor: pointer;
+        transition: all 0.2s ease;
+      }
+
+      .header-control:focus {
+        border-color: var(--g-primary);
+        outline: none;
+        box-shadow: 0 0 0 1px var(--color-primary-glow);
+      }
+
+      .header-search-container {
+        position: relative;
+        flex: 1;
+        max-width: 280px;
+      }
+      .header-search-icon {
+        position: absolute;
+        left: var(--pad-md);
+        top: 50%;
+        transform: translateY(-50%);
+        width: var(--fs-sm);
+        height: var(--fs-sm);
+        color: var(--color-subtle);
+        pointer-events: none;
+      }
+      .header-search-input {
+        width: 100%;
+        padding: var(--pad-xs) var(--pad-sm) var(--pad-xs) calc(var(--pad-md) * 2 + var(--fs-sm));
+        background: var(--g-surface-high);
+        border: 1px solid var(--g-outline);
+        color: var(--color-on-surface);
+        font-size: var(--fs-sm);
+        border-radius: 0.25rem;
+        outline: none;
+        transition: all 0.2s ease;
+      }
+      .header-search-input:focus {
+        border-color: var(--g-primary);
+        box-shadow: 0 0 0 1px var(--color-primary-glow);
+      }
+
+      /* 建物グリッド */
+      .dashboard-main {
+        min-height: 0px;
+        flex: 1 1 0%;
+        overflow: hidden; /* スクロールなし */
+        padding: var(--pad-md);
+      }
+
+      .building-card {
+        display: flex;
+        flex-direction: column;
+        height: 100%;
+        min-height: 0;
+        overflow: hidden;
+      }
+
+      .col-building-header {
+        flex-shrink: 0;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        min-height: var(--col-header-h);
+        padding: var(--pad-sm) var(--pad-md);
+        border-bottom: 1px solid var(--color-border);
+        border-top-left-radius: 0.75rem;
+        border-top-right-radius: 0.75rem;
+        transition: background-color 0.5s ease, border-color 0.5s ease;
+      }
+
+      .building-header-normal {
+        background: color-mix(in srgb, var(--color-primary) 12%, var(--color-card));
+        border-bottom-color: color-mix(in srgb, var(--color-border) 80%, transparent);
+      }
+
+      .building-header-water-50 {
+        background: linear-gradient(to right, rgb(var(--status-warning-rgb) / 0.22), rgb(var(--status-warning-rgb) / 0.32));
+        border-bottom-color: rgb(var(--status-warning-rgb) / 0.5);
+      }
+
+      .building-header-water-80 {
+        background: linear-gradient(to right, rgb(var(--status-warning-rgb) / 0.35), rgb(var(--status-warning-rgb) / 0.48));
+        border-bottom-color: rgb(var(--status-warning-rgb) / 0.65);
+      }
+
+      .building-header-water-90 {
+        background: linear-gradient(to right, rgb(var(--status-critical-rgb) / 0.28), rgb(var(--status-critical-rgb) / 0.42));
+        border-bottom-color: rgb(var(--status-critical-rgb) / 0.6);
+      }
+
+      .building-body {
+        flex: 1;
+        min-height: 0;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+      }
+
+      .section-block {
+        padding-left: var(--pad-md);
+        padding-right: var(--pad-md);
+      }
+
+      .section-title-bar {
+        flex-shrink: 0;
+        display: flex;
+        align-items: center;
+        padding: var(--pad-xs) var(--pad-sm);
+        margin-bottom: var(--gap-sm);
+        border-radius: 0.5rem;
+        background: var(--g-surface-high);
+        border: 1px solid var(--g-outline);
+        font-family: Roboto Mono, monospace;
+      }
+
+      /* 水位計セクション */
+      .water-section {
+        flex-shrink: 0;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+      }
+      
+      .water-vertical-container {
+        display: grid;
+        grid-template-columns: repeat(8, 1fr);
+        gap: calc(var(--gap-xs) * 0.6);
+        height: 100%;
+      }
+      
+      .water-vertical-item {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: space-between;
+        padding: calc(var(--pad-xs) * 0.6) calc(var(--pad-xs) * 0.4);
+        border-radius: 0.375rem;
+        border: 1px solid rgba(var(--color-border-light), 0.3);
+        background: var(--g-surface-high);
+        min-width: 0;
+        height: 100%;
+        transition: all 0.5s ease;
+      }
+      .water-item-normal { border-color: rgba(var(--color-border-light), 0.1); }
+      .water-item-warning { border-color: rgba(var(--status-warning-rgb), 0.3); }
+      .water-item-critical { border-color: rgba(var(--status-critical-rgb), 0.5); }
+
+      .water-vertical-item-id {
+        font-family: Roboto Mono, monospace;
+        font-size: calc(var(--fs-xs) * 0.72);
+        font-weight: 700;
+        color: var(--color-muted);
+        text-align: center;
+        line-height: 1;
+        width: 100%;
+        word-break: break-all;
+      }
+      
+      .water-vertical-bar-container {
+        width: calc(8px * var(--ui-scale));
+        flex: 1;
+        position: relative;
+        background: color-mix(in srgb, var(--color-border) 70%, transparent);
+        border-radius: 9999px;
+        overflow: hidden;
+        margin: calc(var(--gap-xs) * 0.6) 0;
+      }
+      .water-vertical-bar-fill {
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        width: 100%;
+        height: 0%;
+        border-radius: 9999px;
+        transition: height 0.8s cubic-bezier(0.4, 0, 0.2, 1), background-image 0.5s ease;
+      }
+      .water-vertical-value {
+        font-family: Roboto Mono, monospace;
+        font-size: calc(var(--fs-xs) * 0.72);
+        font-weight: 700;
+        text-align: center;
+        line-height: 1;
+        width: 100%;
+      }
+
+      /* センサーグリッド */
+      .sensor-section {
+        flex: 1;
+        min-height: 0;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+      }
+      
+      .sensor-grid-container {
+        flex: 1;
+        min-height: 0;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+      }
+
+      .sensor-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: calc(var(--gap-xs) * 0.7);
+        align-content: start;
+      }
+      
+      .sensor-cell {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        border-radius: 0.375rem;
+        background: var(--g-surface-high);
+        border: 1px solid var(--g-outline);
+        font-size: var(--fs-xs);
+        transition: all 0.3s ease;
+        overflow: hidden;
+      }
+      .sensor-cell-id {
+        font-family: Roboto Mono, monospace;
+        font-weight: 600;
+        line-height: 1.1;
+        text-align: center;
+        font-size: calc(var(--fs-xs) * 0.82);
+      }
+      .sensor-cell-status {
+        font-family: Roboto Mono, monospace;
+        font-size: calc(var(--fs-xs) * 0.65);
+        line-height: 1.1;
+        text-align: center;
+        width: 100%;
+        margin-top: calc(2px * var(--ui-scale));
+      }
+      .sensor-dot {
+        width: var(--dot-sm);
+        height: var(--dot-sm);
+        border-radius: 9999px;
+        flex-shrink: 0;
+      }
+
+      .sensor-offline-inactive {
+        opacity: 0.5;
+        background: color-mix(in srgb, var(--color-muted) 10%, var(--g-surface-high));
+        border-color: var(--color-border) !important;
+        filter: grayscale(0.4);
+        pointer-events: none;
+      }
+      .sensor-offline-inactive .sensor-cell-id {
+        color: var(--color-subtle);
+      }
+
+      /* 凡例用スウォッチ */
+      .legend-water-swatch {
+        display: inline-block;
+        width: 28px;
+        height: var(--dot-sm);
+        border-radius: 9999px;
+        flex-shrink: 0;
+      }
+      .legend-water-50 {
+        background: linear-gradient(to right, rgb(var(--status-warning-rgb)), var(--gauge-warning-end));
+        opacity: 0.72;
+      }
+      .legend-water-80 {
+        background: linear-gradient(to right, rgb(var(--status-warning-rgb)), var(--gauge-warning-end));
+      }
+      .legend-water-90 {
+        background: linear-gradient(to right, rgb(var(--status-critical-rgb)), var(--gauge-critical-end));
+      }
+
+      /* ステータス別の配色ユーティリティ (Tailwind依存を完全排除し、ピュアな色でグラデーション指定) */
+      .text-status-normal { color: rgb(var(--status-normal-rgb)); }
+      .text-status-warning { color: rgb(var(--status-warning-rgb)); }
+      .text-status-critical { color: rgb(var(--status-critical-rgb)); }
+      .text-status-offline { color: rgb(var(--status-offline-rgb)); }
+
+      .bg-status-normal { background-color: rgb(var(--status-normal-rgb)); }
+      .bg-status-warning { background-color: rgb(var(--status-warning-rgb)); }
+      .bg-status-critical { background-color: rgb(var(--status-critical-rgb)); }
+      .bg-status-offline { background-color: rgb(var(--status-offline-rgb)); }
+
+      .from-status-normal {
+        background-image: linear-gradient(to right, rgb(var(--status-normal-rgb)), var(--gauge-normal-end)) !important;
+      }
+      .from-status-warning {
+        background-image: linear-gradient(to right, rgb(var(--status-warning-rgb)), var(--gauge-warning-end)) !important;
+      }
+      .from-status-critical {
+        background-image: linear-gradient(to right, rgb(var(--status-critical-rgb)), var(--gauge-critical-end)) !important;
+      }
+
+      /* フッター */
+      .dashboard-footer {
+        flex-shrink: 0;
+        min-height: var(--footer-h);
+        font-size: calc(var(--fs-xs) * 0.85);
+        background: var(--g-surface);
+        border-top: 1px solid var(--g-outline);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 var(--pad-lg);
+      }
+
+      /* アニメーション */
+      @keyframes blink {
+        0%, 100% { opacity: 1; }
+        50% { opacity: 0.45; }
+      }
+      .animate-blink {
+        animation: blink 1s step-end infinite;
+      }
+
+      @keyframes pulseDanger {
+        0%, 100% { box-shadow: 0 0 6px rgba(229, 83, 83, 0.35); }
+        50% { box-shadow: 0 0 14px rgba(229, 83, 83, 0.65); }
+      }
+      .animate-pulseDanger {
+        animation: pulseDanger 1.5s ease-in-out infinite;
+      }
+
+      @keyframes glow {
+        0% { border-color: rgba(0, 126, 197, 0.25); }
+        100% { border-color: rgba(0, 126, 197, 0.55); }
+      }
+      .animate-glow {
+        animation: glow 2s ease-in-out infinite alternate;
+      }
+
+      .animate-pulse {
+        animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+      }
+      @keyframes pulse {
+        50% { opacity: .5; }
+      }
+
+      /* ヘッダー統計表示のレイアウト */
+      .header-stats {
+        display: flex;
+        align-items: center;
+        gap: var(--gap-sm);
+        margin-left: auto;
+      }
+
+      .flex-center {
+        display: flex;
+        align-items: center;
+      }
+      .gap-fluid-sm { gap: var(--gap-sm); }
+      .gap-fluid-md { gap: var(--gap-md); }
+      
+      .truncate {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+    </style>
+  </head>
+  <body>
+    <div id="root">
+      <div class="dashboard-root">
+        <!-- ヘッダー -->
+        <header class="dashboard-header glass-card border-b border-industrial-border rounded-none">
+          <div class="header-bar-inner">
+            <div class="flex items-center gap-fluid-md shrink-0 py-fluid-xs">
+              <div class="rounded bg-industrial-primaryDim border border-industrial-primary/30 flex items-center justify-center shrink-0" style="width: calc(var(--header-h) - 20px); height: calc(var(--header-h) - 20px);">
+                <svg class="text-industrial-primary" style="width: var(--fs-md); height: var(--fs-md);" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 3v2m6-2v2M9 19v2m6-2v2M5 9H3m2 6H3m18-6h-2m2 6h-2M7 19h10a2 2 0 002-2V7a2 2 0 00-2-2H7a2 2 0 00-2 2v10a2 2 0 002 2z"></path>
+                </svg>
+              </div>
+              <h1 class="text-fluid-lg font-bold neon-text whitespace-nowrap" style="font-size: var(--fs-lg); margin: 0;">IoT Dashboard</h1>
+            </div>
+
+            <!-- 統計情報 -->
+            <div id="stat-alerts" class="hidden md:flex items-center gap-fluid-sm shrink-0">
+              <div class="header-stat-chip">
+                <span class="dot-fluid-sm rounded-full bg-status-critical shrink-0 animate-blink" style="display: none;"></span>
+                <span class="text-fluid-sm font-mono text-industrial-muted whitespace-nowrap">アラート</span>
+                <span id="alerts-count" class="font-mono text-fluid-md font-bold text-industrial-muted">0</span>
+              </div>
+              <div class="header-stat-chip">
+                <span class="text-fluid-sm font-mono text-industrial-muted whitespace-nowrap">水位</span>
+                <span id="water-alerts-count" class="font-mono text-fluid-md font-bold text-status-warning">0</span>
+              </div>
+              <div class="header-stat-chip">
+                <span class="text-fluid-sm font-mono text-industrial-muted whitespace-nowrap">死活センサー</span>
+                <span id="sensor-alerts-count" class="font-mono text-fluid-md font-bold text-status-warning">0</span>
+              </div>
+              <div class="header-stat-chip">
+                <span class="text-fluid-sm font-mono text-industrial-muted whitespace-nowrap">センサー総数</span>
+                <span id="total-sensors-count" class="font-mono text-fluid-md font-bold text-industrial-primary">240</span>
+              </div>
+            </div>
+
+            <!-- 検索 / フィルター -->
+            <div class="flex-1 flex items-center gap-fluid-md min-w-0 max-w-md">
+              <div class="flex-1 relative min-w-0">
+                <svg class="header-search-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                </svg>
+                <input type="text" id="search-input" class="header-search-input" placeholder="センサーを検索..." />
+              </div>
+              <select id="building-filter" class="header-control">
+                <option value="ALL">すべて</option>
+                <option value="A">A棟</option>
+                <option value="B">B棟</option>
+                <option value="C">C棟</option>
+                <option value="D">D棟</option>
+                <option value="E">E棟</option>
+                <option value="F">F棟</option>
+                <option value="G">G棟</option>
+                <option value="H">H棟</option>
+                <option value="I">I棟</option>
+                <option value="J">J棟</option>
+              </select>
+            </div>
+
+            <!-- 右側コントロール：テーマ切り替え、日時、接続状態 -->
+            <div class="flex items-center gap-fluid-md shrink-0">
+              <!-- テーマ切り替え -->
+              <button id="theme-toggle" class="header-control flex items-center justify-center" style="width: calc(var(--header-h) - 20px); height: calc(var(--header-h) - 20px); padding: 0;" aria-label="テーマ切り替え">
+                <svg id="theme-sun-icon" class="text-industrial-primary" style="width: var(--fs-md); height: var(--fs-md); display: none;" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"></path>
+                </svg>
+                <svg id="theme-moon-icon" class="text-industrial-primary" style="width: var(--fs-md); height: var(--fs-md);" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path>
+                </svg>
+              </button>
+              
+              <!-- 日時 -->
+              <div class="text-right hidden lg:block leading-tight py-fluid-xs px-fluid-sm">
+                <div id="header-time" class="font-mono text-fluid-md font-bold text-industrial-onSurface">--:--:--</div>
+                <div id="header-date" class="font-mono text-fluid-sm text-industrial-muted">----/--/--</div>
+                <div id="header-updated" class="font-mono text-fluid-xs text-industrial-primary mt-0.5" style="display: none;">更新 --:--:--</div>
+              </div>
+
+              <!-- 接続状態 -->
+              <div id="connection-chip" class="flex items-center gap-fluid-sm rounded border header-control border-status-normal/40 bg-status-normal/10">
+                <span class="dot-fluid-sm rounded-full shrink-0 bg-status-normal animate-pulse"></span>
+                <span id="connection-status" class="text-fluid-sm font-mono font-bold whitespace-nowrap text-status-normal">接続中</span>
+              </div>
+            </div>
+          </div>
+        </header>
+
+        <!-- メイングリッド -->
+        <main id="dashboard-main" class="dashboard-main">
+          <!-- JSで動的にビルディングカードを生成 -->
+        </main>
+
+        <!-- フッター -->
+        <footer class="dashboard-footer">
+          <!-- 左側：水位凡例 -->
+          <div class="flex items-center gap-fluid-md font-mono text-industrial-muted flex-wrap">
+            <span class="flex items-center gap-fluid-xs">
+              <span class="legend-water-swatch legend-water-50"></span> 水位 50%超
+            </span>
+            <span class="flex items-center gap-fluid-xs">
+              <span class="legend-water-swatch legend-water-80"></span> 水位 80%超
+            </span>
+            <span class="flex items-center gap-fluid-xs">
+              <span class="legend-water-swatch legend-water-90"></span> 水位 90%超
+            </span>
+          </div>
+          <!-- 右側：センサー凡例 -->
+          <div class="flex items-center gap-fluid-md font-mono text-industrial-muted shrink-0">
+            <span class="flex items-center gap-fluid-xs">
+              <span class="dot-fluid-sm rounded-full bg-status-normal shrink-0"></span> 正常
+            </span>
+            <span class="flex items-center gap-fluid-xs">
+              <span class="dot-fluid-sm rounded-full bg-status-warning shrink-0 animate-blink"></span> 異常
+            </span>
+            <span class="flex items-center gap-fluid-xs">
+              <span class="dot-fluid-sm rounded-full bg-industrial-muted shrink-0 opacity-50"></span> オフライン
+            </span>
+          </div>
+        </footer>
+      </div>
+    </div>
+
+    <!-- JavaScript ロジック -->
+    <script>
+      (function() {
+        // テーマ初期設定
+        const THEME_KEY = 'iot-dashboard-theme';
+        const savedTheme = localStorage.getItem(THEME_KEY);
+        const theme = savedTheme === 'light' || savedTheme === 'dark' 
+          ? savedTheme 
+          : (window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
+        document.documentElement.dataset.theme = theme;
+      })();
+
+      document.addEventListener('DOMContentLoaded', () => {
+        // シミュレーション設定
+        const UPDATE_INTERVAL = 3000;
+        const BUILDINGS_CONFIG = [
+          { id: "A", name: "A棟", waterCount: 8, sensorCount: 24 },
+          { id: "B", name: "B棟", waterCount: 8, sensorCount: 24 },
+          { id: "C", name: "C棟", waterCount: 8, sensorCount: 24 },
+          { id: "D", name: "D棟", waterCount: 8, sensorCount: 24 },
+          { id: "E", name: "E棟", waterCount: 8, sensorCount: 24 },
+          { id: "F", name: "F棟", waterCount: 8, sensorCount: 24 },
+          { id: "G", name: "G棟", waterCount: 8, sensorCount: 24 },
+          { id: "H", name: "H棟", waterCount: 8, sensorCount: 24 },
+          { id: "I", name: "I棟", waterCount: 8, sensorCount: 24 },
+          { id: "J", name: "J棟", waterCount: 8, sensorCount: 24 }
+        ];
+
+        const Rl = { NORMAL: "normal", WARNING: "warning", CRITICAL: "critical" };
+        const cn = { ONLINE: "ONLINE", WARNING: "WARNING", OFFLINE: "OFFLINE" };
+
+        let state = {
+          buildings: [],
+          searchQuery: "",
+          filterBuilding: "ALL",
+          lastUpdated: new Date(),
+          theme: document.documentElement.dataset.theme
+        };
+
+        // UI要素
+        const mainEl = document.getElementById('dashboard-main');
+        const searchInput = document.getElementById('search-input');
+        const filterSelect = document.getElementById('building-filter');
+        const alertsCountEl = document.getElementById('alerts-count');
+        const waterAlertsEl = document.getElementById('water-alerts-count');
+        const sensorAlertsEl = document.getElementById('sensor-alerts-count');
+        const totalSensorsEl = document.getElementById('total-sensors-count');
+        const alertsStatChip = document.getElementById('stat-alerts');
+        const headerTimeEl = document.getElementById('header-time');
+        const headerDateEl = document.getElementById('header-date');
+        const headerUpdatedEl = document.getElementById('header-updated');
+        const themeToggleBtn = document.getElementById('theme-toggle');
+        const sunIcon = document.getElementById('theme-sun-icon');
+        const moonIcon = document.getElementById('theme-moon-icon');
+
+        // テーマアイコン切り替え
+        function updateThemeIcons() {
+          if (state.theme === 'dark') {
+            sunIcon.style.display = 'block';
+            moonIcon.style.display = 'none';
+          } else {
+            sunIcon.style.display = 'none';
+            moonIcon.style.display = 'block';
+          }
+        }
+
+        themeToggleBtn.addEventListener('click', () => {
+          const newTheme = state.theme === 'dark' ? 'light' : 'dark';
+          state.theme = newTheme;
+          document.documentElement.dataset.theme = newTheme;
+          localStorage.setItem('iot-dashboard-theme', newTheme);
+          updateThemeIcons();
+        });
+
+        // 状態判定ヘルパー
+        function getWaterStatus(val) {
+          return val >= 85 ? Rl.CRITICAL : val >= 65 ? Rl.WARNING : Rl.NORMAL;
+        }
+
+        function getRandomSensorStatus() {
+          const r = Math.random();
+          return r < 0.75 ? cn.ONLINE : r < 0.9 ? cn.WARNING : cn.OFFLINE;
+        }
+
+        // 初期データ生成
+        function initData() {
+          state.buildings = BUILDINGS_CONFIG.map(b => {
+            const waterLevels = Array.from({ length: b.waterCount }, (_, idx) => {
+              const val = Math.floor(Math.random() * 100);
+              return {
+                id: `${b.id}-WT-${String(idx + 1).padStart(2, '0')}`,
+                name: `${b.id}-WT-${String(idx + 1).padStart(2, '0')}`,
+                value: val,
+                status: getWaterStatus(val)
+              };
+            });
+
+            const sensors = Array.from({ length: b.sensorCount }, (_, idx) => {
+              return {
+                id: `${b.id}-S-${String(idx + 1).padStart(2, '0')}`,
+                status: getRandomSensorStatus()
+              };
+            });
+
+            return { ...b, waterLevels, sensors };
+          });
+          state.lastUpdated = new Date();
+        }
+
+        // シミュレーションデータ部分更新処理（毎回全体をリビルドしない）
+        function updateSimulation() {
+          state.buildings = state.buildings.map(b => {
+            // 水位更新（45%の確率で増減）
+            const waterLevels = b.waterLevels.map(w => {
+              if (Math.random() < 0.45) {
+                const diff = Math.floor(Math.random() * 9) - 4; // -4 〜 +4
+                const val = Math.max(8, Math.min(96, w.value + diff));
+                return { ...w, value: val, status: getWaterStatus(val) };
+              }
+              return w;
+            });
+
+            // センサー更新（12%の確率でステータス変化）
+            const sensors = b.sensors.map(s => {
+              if (Math.random() < 0.12) {
+                const choices = [cn.ONLINE, cn.WARNING, cn.OFFLINE].filter(status => status !== s.status);
+                const nextStatus = choices[Math.floor(Math.random() * choices.length)];
+                return { ...s, status: nextStatus };
+              }
+              return s;
+            });
+
+            return { ...b, waterLevels, sensors };
+          });
+          state.lastUpdated = new Date();
+          
+          // DOMを壊さずに要素の値やクラスのみを部分更新する
+          updateDOMValues();
+        }
+
+        // 水位ステータス最大値の閾値分類
+        function getWaterMaxStatus(waterLevels) {
+          const vals = waterLevels.map(w => w.value);
+          const maxVal = vals.length ? Math.max(...vals) : 0;
+          if (maxVal >= 90) return "critical90";
+          if (maxVal >= 80) return "warning80";
+          if (maxVal >= 50) return "caution50";
+          return "normal";
+        }
+
+        // DOM構築関数 (初回マウント / フィルター・検索切り替え時のみ実行)
+        function buildDOM() {
+          // フィルタリング処理
+          let filteredBuildings = state.buildings;
+
+          // 建物フィルター
+          if (state.filterBuilding !== 'ALL') {
+            filteredBuildings = filteredBuildings.filter(b => b.id === state.filterBuilding);
+          }
+
+          // 検索フィルター
+          const query = state.searchQuery.toLowerCase().trim();
+          if (query !== "") {
+            filteredBuildings = filteredBuildings.map(b => {
+              const matchedWaters = b.waterLevels.filter(w => w.id.toLowerCase().includes(query) || w.name.toLowerCase().includes(query) || w.value.toString().includes(query));
+              const matchedSensors = b.sensors.filter(s => s.id.toLowerCase().includes(query) || s.status.toLowerCase().includes(query));
+              
+              if (matchedWaters.length > 0 || matchedSensors.length > 0 || b.name.toLowerCase().includes(query)) {
+                return {
+                  ...b,
+                  waterLevels: b.waterLevels.map(w => ({ ...w, _matched: w.id.toLowerCase().includes(query) || w.name.toLowerCase().includes(query) })),
+                  sensors: b.sensors.map(s => ({ ...s, _matched: s.id.toLowerCase().includes(query) || s.status.toLowerCase().includes(query) }))
+                };
+              }
+              return null;
+            }).filter(b => b !== null);
+          }
+
+          mainEl.innerHTML = "";
+          
+          if (filteredBuildings.length === 0) {
+            mainEl.innerHTML = `<div class="glass-card flex items-center justify-center" style="width: 100%; color: var(--color-subtle); font-size: var(--fs-md); height: 200px;">該当するセンサーや設備が見つかりません</div>`;
+            return;
+          }
+
+          // ビルディングが最大5列・自動行分割で1画面に収まるグリッドラッパー
+          const gridWrapper = document.createElement('div');
+          const cols = Math.min(5, filteredBuildings.length);
+          const rows = Math.ceil(filteredBuildings.length / cols);
+          gridWrapper.style.gridTemplateColumns = `repeat(${cols}, minmax(0, 1fr))`;
+          gridWrapper.style.gridTemplateRows = `repeat(${rows}, minmax(0, 1fr))`;
+          gridWrapper.className = "h-full grid gap-fluid-md overflow-hidden";
+          mainEl.appendChild(gridWrapper);
+
+          filteredBuildings.forEach(b => {
+            // 水位の警告度に基づくヘッダークラス
+            const maxWaterStatus = getWaterMaxStatus(b.waterLevels);
+            const headerClsMap = {
+              normal: "building-header-normal",
+              caution50: "building-header-water-50",
+              warning80: "building-header-water-80",
+              critical90: "building-header-water-90"
+            };
+            const headerCls = headerClsMap[maxWaterStatus] || "building-header-normal";
+            const hasOffline = b.sensors.some(s => s.status === cn.OFFLINE);
+            const isCritical = maxWaterStatus === "critical90";
+            const glowCls = (isCritical || hasOffline) ? "border-status-critical/40 animate-glow" : "";
+
+            const sensorOnline = b.sensors.filter(s => s.status === cn.ONLINE).length;
+            const sensorWarning = b.sensors.filter(s => s.status === cn.WARNING).length;
+            const sensorOffline = b.sensors.filter(s => s.status === cn.OFFLINE).length;
+
+            const cardHtml = `
+              <article id="card-${b.id}" class="building-card glass-card rounded-lg overflow-hidden ${glowCls}">
+                <!-- カードヘッダー -->
+                <div id="header-bg-${b.id}" class="col-building-header ${headerCls}">
+                  <div class="flex items-center min-w-0 py-fluid-xs" style="gap: calc(var(--gap-md) * 0.8);">
+                    <div class="rounded bg-industrial-elevated border border-industrial-border flex items-center justify-center shrink-0" style="width: calc(var(--col-header-h) - 20px); height: calc(var(--col-header-h) - 20px);">
+                      <span class="font-mono font-bold text-industrial-primary text-fluid-md">${b.id}</span>
+                    </div>
+                    <div class="min-w-0 py-fluid-xs flex items-baseline" style="gap: calc(var(--gap-sm) * 0.8);">
+                      <h2 class="font-bold text-industrial-onSurface truncate leading-none" style="margin: 0; font-size: var(--fs-sm);">${b.name}</h2>
+                      <span class="text-industrial-muted font-mono leading-none" style="font-size: var(--fs-xs);">区域 ${b.id}</span>
+                    </div>
+                  </div>
+                  <span id="header-alert-badge-${b.id}" class="px-fluid-sm py-fluid-xs text-fluid-sm font-mono font-bold rounded border shrink-0 bg-status-critical/20 text-status-critical border-status-critical/30 animate-blink" style="display: ${isCritical ? 'block' : 'none'};">アラート</span>
+                </div>
+
+                <!-- ボディ部 -->
+                <div class="building-body">
+                  <!-- 水位計セクション (高さ42%固定) -->
+                  <section class="shrink-0 flex flex-col min-h-0 overflow-hidden section-block" style="height: 42%; padding-top: calc(var(--pad-sm) * 0.8); padding-bottom: calc(var(--pad-sm) * 0.4); padding-left: calc(var(--pad-sm) * 0.8); padding-right: calc(var(--pad-sm) * 0.8);">
+                    <h3 class="section-title-bar font-mono font-bold text-industrial-onSurface" style="margin: 0 0 calc(var(--gap-xs) * 0.8) 0; padding: calc(var(--pad-xs) * 0.4) calc(var(--pad-sm) * 0.4); font-size: var(--fs-xs);">
+                      <span class="flex-1">水位</span>
+                      <span id="water-alert-count-${b.id}" class="text-status-warning px-fluid-xs" style="display: ${waterAlertCount(b.waterLevels) > 0 ? 'inline' : 'none'}; font-size: calc(var(--fs-xs) * 0.9);">${waterAlertCount(b.waterLevels)} 件</span>
+                    </h3>
+                    
+                    <div class="water-vertical-container flex-1 min-h-0">
+                      ${b.waterLevels.map(w => {
+                        const borderCls = w.status === Rl.CRITICAL ? "water-item-critical animate-pulseDanger" : w.status === Rl.WARNING ? "water-item-warning" : "water-item-normal";
+                        const highlightStyle = w._matched ? 'outline: 1.5px solid var(--color-primary);' : '';
+                        const colorCls = w.status === Rl.CRITICAL ? 'text-status-critical' : w.status === Rl.WARNING ? 'text-status-warning' : 'text-status-normal';
+                        const displayName = w.name.replace(b.id + '-', '');
+
+                        return `
+                          <div id="item-${w.id}" class="water-vertical-item ${borderCls}" style="${highlightStyle}" title="${w.name}">
+                            <span id="val-${w.id}" class="water-vertical-value ${colorCls}">0%</span>
+                            <div class="water-vertical-bar-container">
+                              <div id="fill-${w.id}" class="water-vertical-bar-fill from-status-${w.status}" style="height: 0%;"></div>
+                            </div>
+                            <span class="water-vertical-item-id">${displayName}</span>
+                          </div>
+                        `;
+                      }).join('')}
+                    </div>
+                  </section>
+
+                  <!-- 区切り線 -->
+                  <div class="mx-4 border-t border-industrial-border/30 shrink-0"></div>
+
+                  <!-- センサーセクション (残り高さ一杯) -->
+                  <section class="flex-1 min-h-0 flex flex-col overflow-hidden section-block" style="padding-top: calc(var(--pad-sm) * 0.8); padding-bottom: calc(var(--pad-sm) * 0.8); padding-left: calc(var(--pad-sm) * 0.8); padding-right: calc(var(--pad-sm) * 0.8);">
+                    <h3 class="section-title-bar font-mono font-bold text-industrial-onSurface gap-fluid-sm" style="margin: 0 0 calc(var(--gap-xs) * 0.8) 0; padding: calc(var(--pad-xs) * 0.4) calc(var(--pad-sm) * 0.4); font-size: calc(var(--fs-xs) * 0.9);">
+                      <span>死活センサー</span>
+                      <span class="text-industrial-muted" style="font-size: calc(var(--fs-xs) * 0.85);">${b.sensors.length}</span>
+                    </h3>
+                    
+                    <div class="sensor-grid-container flex flex-col min-h-0 gap-fluid-xs">
+                      <!-- サブステータス集計 -->
+                      <div class="flex items-center justify-between font-mono font-semibold shrink-0 gap-fluid-xs leading-none px-0.5" style="margin-bottom: calc(var(--gap-xs) * 0.8); font-size: calc(var(--fs-xs) * 0.85);">
+                        <span id="sensor-online-cnt-${b.id}" class="text-status-normal truncate">${sensorOnline} 正常</span>
+                        <span id="sensor-warning-cnt-${b.id}" class="text-status-warning truncate">${sensorWarning} 異常</span>
+                        <span id="sensor-offline-cnt-${b.id}" class="text-industrial-subtle truncate">${sensorOffline} オフライン</span>
+                      </div>
+                      
+                      <!-- センサーグリッド -->
+                      <div class="sensor-grid flex-1 min-h-0 overflow-y-auto">
+                        ${b.sensors.map(s => {
+                          let statusText = "正常";
+                          let borderCls = "border-industrial-border/30";
+                          let dotCls = "bg-status-normal";
+                          let textCls = "text-status-normal";
+                          let animationCls = "";
+                          let cellCls = "";
+
+                          if (s.status === cn.ONLINE) {
+                            statusText = "正常";
+                            dotCls = "bg-status-normal";
+                            textCls = "text-status-normal";
+                          } else if (s.status === cn.WARNING) {
+                            statusText = "異常";
+                            dotCls = "bg-status-warning animate-blink";
+                            textCls = "text-status-warning";
+                            animationCls = "animate-blink";
+                          } else if (s.status === cn.OFFLINE) {
+                            statusText = "オフライン";
+                            dotCls = "bg-industrial-muted opacity-50";
+                            textCls = "text-industrial-subtle";
+                            cellCls = "sensor-offline-inactive";
+                          }
+
+                          const highlightStyle = s._matched ? 'outline: 1.5px solid var(--color-primary);' : '';
+
+                          return `
+                            <div id="cell-${s.id}" class="sensor-cell ${cellCls} ${animationCls}" style="${highlightStyle} padding: calc(var(--pad-xs) * 0.4) calc(var(--pad-xs) * 0.6); border-color: ${s.status === cn.OFFLINE ? 'var(--color-border)' : ''};" title="${s.id} — ${statusText}">
+                              <div class="flex items-center justify-center w-full" style="gap: calc(4px * var(--ui-scale));">
+                                <span id="dot-${s.id}" class="sensor-dot ${dotCls}"></span>
+                                <span class="sensor-cell-id font-mono font-semibold text-industrial-onSurface leading-none truncate">${s.id}</span>
+                              </div>
+                              <span id="status-${s.id}" class="sensor-cell-status font-mono leading-none truncate w-full text-center ${textCls}">${statusText}</span>
+                            </div>
+                          `;
+                        }).join('')}
+                      </div>
+                    </div>
+                  </section>
+                </div>
+              </article>
+            `;
+            
+            gridWrapper.insertAdjacentHTML('beforeend', cardHtml);
+          });
+
+          // 初期値のゲージ幅とパーセンテージをマウント後に少し遅らせてアニメーション適用
+          setTimeout(() => {
+            updateDOMValues(true); // 初回アニメーション強制
+          }, 50);
+        }
+
+        // 水位異常数をカウント
+        function waterAlertCount(waterLevels) {
+          return waterLevels.filter(w => w.status !== Rl.NORMAL).length;
+        }
+
+        // DOMの値・クラスのみをピンポイントで更新（トランジションを有効化するキー）
+        function updateDOMValues(isFirstTime = false) {
+          let grandTotalWaterAlerts = 0;
+          let grandTotalSensorAlerts = 0;
+          let grandTotalSensors = 0;
+
+          state.buildings.forEach(b => {
+            const waterAlertCountVal = waterAlertCount(b.waterLevels);
+            const sensorAlertCountVal = b.sensors.filter(s => s.status !== cn.ONLINE).length;
+            
+            grandTotalWaterAlerts += waterAlertCountVal;
+            grandTotalSensorAlerts += sensorAlertCountVal;
+            grandTotalSensors += b.sensors.length;
+
+            // 各水位計の更新
+            b.waterLevels.forEach(w => {
+              const fillEl = document.getElementById(`fill-${w.id}`);
+              const valEl = document.getElementById(`val-${w.id}`);
+              const itemEl = document.getElementById(`item-${w.id}`);
+
+              if (fillEl) {
+                fillEl.style.height = `${w.value}%`;
+                fillEl.className = `water-vertical-bar-fill from-status-${w.status}`;
+              }
+              if (valEl) {
+                valEl.textContent = `${w.value}%`;
+                const colorCls = w.status === Rl.CRITICAL ? 'text-status-critical' : w.status === Rl.WARNING ? 'text-status-warning' : 'text-status-normal';
+                valEl.className = `water-vertical-value ${colorCls}`;
+              }
+              if (itemEl) {
+                const borderCls = w.status === Rl.CRITICAL ? "water-item-critical animate-pulseDanger" : w.status === Rl.WARNING ? "water-item-warning" : "water-item-normal";
+                const highlightStyle = w._matched ? 'outline: 1.5px solid var(--color-primary);' : '';
+                itemEl.className = `water-vertical-item ${borderCls}`;
+              }
+            });
+
+            // 建物毎の水位異常数表示
+            const waterAlertCountEl = document.getElementById(`water-alert-count-${b.id}`);
+            if (waterAlertCountEl) {
+              waterAlertCountEl.textContent = `${waterAlertCountVal} 件`;
+              waterAlertCountEl.style.display = waterAlertCountVal > 0 ? 'inline' : 'none';
+            }
+
+            // センサーセクションの更新
+            const sensorOnline = b.sensors.filter(s => s.status === cn.ONLINE).length;
+            const sensorWarning = b.sensors.filter(s => s.status === cn.WARNING).length;
+            const sensorOffline = b.sensors.filter(s => s.status === cn.OFFLINE).length;
+
+            const onlineCntEl = document.getElementById(`sensor-online-cnt-${b.id}`);
+            const warningCntEl = document.getElementById(`sensor-warning-cnt-${b.id}`);
+            const offlineCntEl = document.getElementById(`sensor-offline-cnt-${b.id}`);
+            
+            if (onlineCntEl) onlineCntEl.textContent = `${sensorOnline} 正常`;
+            if (warningCntEl) warningCntEl.textContent = `${sensorWarning} 異常`;
+            if (offlineCntEl) offlineCntEl.textContent = `${sensorOffline} オフライン`;
+
+            b.sensors.forEach(s => {
+              const dotEl = document.getElementById(`dot-${s.id}`);
+              const cellEl = document.getElementById(`cell-${s.id}`);
+              const statusTextEl = document.getElementById(`status-${s.id}`);
+
+              if (dotEl && cellEl && statusTextEl) {
+                let statusText = "正常";
+                let dotCls = "bg-status-normal";
+                let textCls = "text-status-normal";
+                let cellCls = "sensor-cell";
+                let animationCls = "";
+
+                if (s.status === cn.ONLINE) {
+                  statusText = "正常";
+                  dotCls = "bg-status-normal";
+                  textCls = "text-status-normal";
+                } else if (s.status === cn.WARNING) {
+                  statusText = "異常";
+                  dotCls = "bg-status-warning animate-blink";
+                  textCls = "text-status-warning";
+                  animationCls = "animate-blink";
+                } else if (s.status === cn.OFFLINE) {
+                  statusText = "オフライン";
+                  dotCls = "bg-industrial-muted opacity-50";
+                  textCls = "text-industrial-subtle";
+                  cellCls = "sensor-cell sensor-offline-inactive";
+                }
+
+                dotEl.className = `sensor-dot ${dotCls}`;
+                cellEl.className = `${cellCls} ${animationCls}`;
+                statusTextEl.textContent = statusText;
+                statusTextEl.className = `sensor-cell-status font-mono leading-none truncate w-full text-center ${textCls}`;
+                
+                // オフライン時のボーダー色の調整
+                cellEl.style.borderColor = s.status === cn.OFFLINE ? 'var(--color-border)' : '';
+              }
+            });
+
+            // 建物カードヘッダーとグロー効果の動的更新
+            const maxWaterStatus = getWaterMaxStatus(b.waterLevels);
+            const headerBgEl = document.getElementById(`header-bg-${b.id}`);
+            const alertBadgeEl = document.getElementById(`header-alert-badge-${b.id}`);
+            const cardEl = document.getElementById(`card-${b.id}`);
+
+            if (headerBgEl) {
+              const headerClsMap = {
+                normal: "building-header-normal",
+                caution50: "building-header-water-50",
+                warning80: "building-header-water-80",
+                critical90: "building-header-water-90"
+              };
+              headerBgEl.className = `col-building-header ${headerClsMap[maxWaterStatus] || 'building-header-normal'}`;
+            }
+
+            if (alertBadgeEl) {
+              alertBadgeEl.style.display = maxWaterStatus === "critical90" ? 'block' : 'none';
+            }
+
+            if (cardEl) {
+              const isCritical = maxWaterStatus === "critical90";
+              const hasOffline = b.sensors.some(s => s.status === cn.OFFLINE);
+              if (isCritical || hasOffline) {
+                cardEl.classList.add('border-status-critical/40', 'animate-glow');
+              } else {
+                cardEl.classList.remove('border-status-critical/40', 'animate-glow');
+              }
+            }
+          });
+
+          // 全体統計情報の更新
+          const grandTotalAlerts = grandTotalWaterAlerts + grandTotalSensorAlerts;
+          alertsCountEl.textContent = grandTotalAlerts;
+          waterAlertsEl.textContent = grandTotalWaterAlerts;
+          sensorAlertsEl.textContent = grandTotalSensorAlerts;
+          totalSensorsEl.textContent = grandTotalSensors;
+
+          if (grandTotalAlerts > 0) {
+            alertsStatChip.classList.add('header-stat-chip-alert', 'animate-pulseDanger');
+            alertsStatChip.querySelector('.dot-fluid-sm').style.display = 'block';
+            alertsCountEl.className = 'font-mono text-fluid-md font-bold text-status-critical';
+          } else {
+            alertsStatChip.classList.remove('header-stat-chip-alert', 'animate-pulseDanger');
+            alertsStatChip.querySelector('.dot-fluid-sm').style.display = 'none';
+            alertsCountEl.className = 'font-mono text-fluid-md font-bold text-industrial-muted';
+          }
+
+          updateTimeDisplay();
+        }
+
+        // 時刻・日付表示の更新
+        function updateTimeDisplay() {
+          const now = new Date();
+          const dateStr = now.toLocaleDateString("ja-JP", {
+            year: "numeric", month: "2-digit", day: "2-digit"
+          });
+          const timeStr = now.toLocaleTimeString("ja-JP", {
+            hour: "2-digit", minute: "2-digit", second: "2-digit"
+          });
+          
+          headerTimeEl.textContent = timeStr;
+          headerDateEl.textContent = dateStr;
+          
+          if (state.lastUpdated) {
+            const updateTimeStr = state.lastUpdated.toLocaleTimeString("ja-JP", {
+              hour: "2-digit", minute: "2-digit", second: "2-digit"
+            });
+            headerUpdatedEl.textContent = `更新 ${updateTimeStr}`;
+            headerUpdatedEl.style.display = 'block';
+          }
+        }
+
+        // 定期的な現在時刻の更新 (1秒ごと)
+        setInterval(updateTimeDisplay, 1000);
+
+        // イベントハンドラー登録
+        searchInput.addEventListener('input', (e) => {
+          state.searchQuery = e.target.value;
+          buildDOM();
+        });
+
+        filterSelect.addEventListener('change', (e) => {
+          state.filterBuilding = e.target.value;
+          buildDOM();
+        });
+
+        // 画面スケーリング制御
+        const BASE_WIDTH = 1920;
+        const BASE_HEIGHT = 1080;
+        function updateScaling() {
+          const scaleW = window.innerWidth / BASE_WIDTH;
+          const scaleH = window.innerHeight / BASE_HEIGHT;
+          // アスペクト比を維持しつつスケーリング
+          let scale = Math.min(scaleW, scaleH);
+          scale = Math.max(0.55, Math.min(scale, 1.25));
+          document.documentElement.style.setProperty('--ui-scale', scale);
+        }
+
+        window.addEventListener('resize', updateScaling);
+
+        // 初期設定
+        updateScaling();
+        initData();
+        updateThemeIcons();
+        
+        // 初回DOMビルドとアニメーション起動
+        buildDOM();
+
+        // 定期シミュレーション
+        setInterval(updateSimulation, UPDATE_INTERVAL);
+      });
+    </script>
+  </body>
+</html>
